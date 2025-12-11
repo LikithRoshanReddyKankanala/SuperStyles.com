@@ -74,8 +74,7 @@ deploy_production:
 
     # Start SSH agent
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '
-' | ssh-add -
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
 
     # Copy Frontend Build
     - rsync -avz --delete ./frontend/build/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-frontend
@@ -90,4 +89,4 @@ deploy_production:
     name: production
     url: https://yourdomain.com
   only:
-    - main
+    - master
