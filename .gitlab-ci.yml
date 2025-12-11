@@ -25,9 +25,9 @@ install_dependencies:
   stage: install
   image: node:18
   script:
-    - cd frontend
+    - cd client
     - npm install
-    - cd ../backend
+    - cd ../Server
     - npm install
   artifacts:
     paths:
@@ -40,7 +40,7 @@ build_frontend:
   stage: build
   image: node:18
   script:
-    - cd frontend
+    - cd client
     - npm install
     - npm run build
   artifacts:
@@ -56,7 +56,7 @@ test_backend:
   stage: test
   image: node:18
   script:
-    - cd backend
+    - cd Server
     - npm install
     - npm test || echo "No backend tests configured"
   only:
@@ -87,6 +87,6 @@ deploy_production:
 
   environment:
     name: production
-    url: https://yourdomain.com
+    url: https://superstyles.com
   only:
-    - master
+    - main
