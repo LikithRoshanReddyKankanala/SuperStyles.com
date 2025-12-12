@@ -18,7 +18,8 @@ variables:
 
 cache:
   paths:
-    - node_modules/
+    - client/node_modules/
+    - Server/node_modules/
 
 # Install Dependencies
 install_dependencies:
@@ -31,8 +32,8 @@ install_dependencies:
     - npm install
   artifacts:
     paths:
-      - frontend/node_modules/
-      - backend/node_modules/
+      - client/node_modules/
+      - Server/node_modules/
     expire_in: 1 week
 
 # Build React Frontend
@@ -42,10 +43,10 @@ build_frontend:
   script:
     - cd client
     - npm install
-    - npm run build
+    - npx vite build
   artifacts:
     paths:
-      - frontend/build
+      - client/dist
     expire_in: 1 week
   only:
     - main
@@ -70,17 +71,17 @@ deploy_production:
   image: alpine:latest
   script:
     - echo "Deploying SuperStyles MERN App to VPS..."
-    - apk add openssh-client rsync
+    - apk add --no-cache openssh-client rsync
 
     # Start SSH agent
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
 
     # Copy Frontend Build
-    - rsync -avz --delete ./frontend/build/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-frontend
+    - rsync -avz --delete ./client/build/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-frontend
 
     # Copy Backend
-    - rsync -avz --delete --exclude "node_modules" ./backend/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-backend
+    - rsync -avz --delete --exclude "node_modules" ./Server/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-backend
 
     # Restart backend using PM2
     - ssh $SERVER_USER@$SERVER_IP "cd /var/www/superstyles-backend && pm2 restart all || pm2 start server.js --name superstyles"
