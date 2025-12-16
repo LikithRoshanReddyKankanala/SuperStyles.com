@@ -21,7 +21,7 @@ import { useEffect } from "react";
 import { checkAuth } from "./store/auth-slice";
 import { Skeleton } from "@/components/ui/skeleton";
 import PaypalReturnPage from "./pages/Shopping-view/paypal-return";
-import PaymentSuccessPage from "./pages/shopping-view/payment-success";
+import PaymentSuccessPage from "./pages/Shopping-view/payment-success";
 import SearchProducts from "./pages/Shopping-view/search";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import ProfilePage from "./pages/Shopping-view/Profile-Page";
