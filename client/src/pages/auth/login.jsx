@@ -265,6 +265,7 @@ const registerInitial = {
   userName: "",
   email: "",
   password: "",
+  phoneNumber: "",
 };
 
 function AuthLogin() {
