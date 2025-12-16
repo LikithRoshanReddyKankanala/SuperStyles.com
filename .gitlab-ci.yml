@@ -7,7 +7,7 @@ stages:
   - deploy
 
 variables:
-  NODE_ENV: "production"
+  # NODE_ENV: "production"
   # This will be injected from GitLab CI/CD → Variables
   MONGODB_URI: "$MONGODB_URI"
   CLOUDINARY_CLOUD: "$CLOUDINARY_CLOUD"
@@ -42,7 +42,6 @@ build_frontend:
   image: node:18
   script:
     - cd client
-    - npm install
     - npx vite build
   artifacts:
     paths:
