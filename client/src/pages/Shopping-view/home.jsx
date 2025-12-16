@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import bannerOne from "../../assets/banner-01.jpg";
-import bannerTwo from "../../assets/banner-02.jpg";
-import bannerThree from "../../assets/banner-03.jpg";
+import bannerOne from "../../assets/Banner-01.jpg";
+import bannerTwo from "../../assets/Banner-02.jpg";
+import bannerThree from "../../assets/Banner-03.jpg";
 import bannerFour from "../../assets/banner-3.jpg";
 import bannerFive from "../../assets/banner-1.jpg";
 import bannerSix from "../../assets/banner-2.jpg";
