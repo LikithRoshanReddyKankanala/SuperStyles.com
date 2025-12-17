@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
-import AdminSideBar from "./sidebar";
-import AdminHeader from "./header";
+import AdminSideBar from "./component/admin-view/sidebar";
+import AdminHeader from "./component/admin-view/header";
 import { useState } from "react";
 
 function AdminLayout() {
