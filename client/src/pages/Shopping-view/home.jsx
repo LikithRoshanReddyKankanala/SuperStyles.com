@@ -19,7 +19,7 @@ import DCImg from "../../assets/Fandom-Images/DC-Comics.jpg";
 import AnimeImg from "../../assets/Fandom-Images/Anime.jpg";
 import FantasyImg from "../../assets/Fandom-Images/Fantasy.jpg";
 import FanArtImg from "../../assets/Fandom-Images/Fan Art.jpg";
-import VideogameImg from "../../assets/Fandom-Images/cartoon.jpg";
+import VideogameImg from "../../assets/Fandom-Images/Cartoon.jpg";
 
 
 import {
