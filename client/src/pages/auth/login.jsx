@@ -247,7 +247,7 @@
 import starryNight from "@/assets/starry-night.jpg";
 import logo from "@/assets/logo.png";
 import superheroGif from "@/assets/superhero2.gif";
-import CommonForm from "@/components/Common/form";
+import CommonForm from "@/components/common/form";
 import { useToast } from "@/components/ui/use-toast";
 import { loginFormControls, registerFormControls } from "@/config";
 import { loginUser, registerUser } from "@/store/auth-slice/index.js";
