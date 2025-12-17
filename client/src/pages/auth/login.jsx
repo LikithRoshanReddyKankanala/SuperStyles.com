@@ -247,10 +247,10 @@
 import starryNight from "@/assets/starry-night.jpg";
 import logo from "@/assets/logo.png";
 import superheroGif from "@/assets/superhero2.gif";
-import CommonForm from "@/components/common/form";
+import CommonForm from "@/components/Common/form";
 import { useToast } from "@/components/ui/use-toast";
 import { loginFormControls, registerFormControls } from "@/config";
-import { loginUser, registerUser } from "@/store/auth-slice";
+import { loginUser, registerUser } from "@/store/auth-slice/index.js";
 import { useState } from "react";
 import { GoogleLogin } from '@react-oauth/google';
 import {jwtDecode} from "jwt-decode";
