@@ -24,9 +24,9 @@ import PaypalReturnPage from "./pages/shopping-view/paypal-return";
 import PaymentSuccessPage from "./pages/shopping-view/payment-success";
 import SearchProducts from "./pages/shopping-view/search";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import ProfilePage from "./pages/shopping-view/Profile-Page";
-import WishlistPage from "./pages/shopping-view/Wishlist";
-import Footer from "./components/shopping-view/Footer";
+import ProfilePage from "./pages/shopping-view/profile-page";
+import WishlistPage from "./pages/shopping-view/wishlist";
+import Footer from "./components/shopping-view/footer";
 
 function App() {
   const { user, isAuthenticated, isLoading } = useSelector(
