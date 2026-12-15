@@ -1,31 +1,28 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const userSchema = new mongoose.Schema({
-    username : {
-        type : String,
-        required : true,
-        unique : true
-    },
-    email : {
-        type : String,
-        required : true,
-        unique : true
-    },
-    password : {
-        type : String,
-        required : true,
-        // unique : true
-    },
-    role : {
-        type : String,
-        default : 'user'
-    },
-
+const UserSchema = new mongoose.Schema({
+  userName: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  phoneNumber: {
+    type: String,
+  },
+  role: {
+    type: String,
+    default: "user",
+  },
 });
 
- // this is the model for the register page//
-
- // to export the model//
-
- const User = mongoose.model("User", userSchema);
- module.exports = User;
+const User = mongoose.model("User", UserSchema);
+module.exports = User;

@@ -10,7 +10,7 @@ import {
   getOrderDetailsForAdmin,
   updateOrderStatus,
 } from "@/store/admin/order-slice";
-import { toast } from "sonner";
+import { useToast } from "../ui/use-toast";
 
 const initialFormData = {
   status: "",
@@ -20,40 +20,24 @@ function AdminOrderDetailsView({ orderDetails }) {
   const [formData, setFormData] = useState(initialFormData);
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
+  const { toast } = useToast();
 
   console.log(orderDetails, "orderDetailsorderDetails");
 
   function handleUpdateStatus(event) {
     event.preventDefault();
-
     const { status } = formData;
 
-    console.log("Selected form data:", formData);
-    console.log("Order status being sent:", status);
-    
-    if (!status) {
-      toast.error("Please select a status before updating.");
-      return;
-    }
-
     dispatch(
-      updateOrderStatus({ 
-        id: orderDetails?._id, 
-        orderStatus: status 
-      })
+      updateOrderStatus({ id: orderDetails?._id, orderStatus: status })
     ).then((data) => {
       if (data?.payload?.success) {
         dispatch(getOrderDetailsForAdmin(orderDetails?._id));
         dispatch(getAllOrdersForAdmin());
         setFormData(initialFormData);
-
-        toast.success(
-          data?.payload?.message || "order status updated successfully",
-        );
-      } else {
-        toast.error(
-          data?.payload?.message || "Failed to update order status",
-        );
+        toast({
+          title: data?.payload?.message,
+        });
       }
     });
   }
@@ -68,11 +52,7 @@ function AdminOrderDetailsView({ orderDetails }) {
           </div>
           <div className="flex mt-2 items-center justify-between">
             <p className="font-medium">Order Date</p>
-            <Label>
-              {orderDetails?.orderDate
-                ? new Date(orderDetails?.orderDate).toLocaleDateString()
-                : "N/A"}
-            </Label>
+            <Label>{orderDetails?.orderDate.split("T")[0]}</Label>
           </div>
           <div className="flex mt-2 items-center justify-between">
             <p className="font-medium">Order Price</p>
@@ -109,10 +89,8 @@ function AdminOrderDetailsView({ orderDetails }) {
             <div className="font-medium">Order Details</div>
             <ul className="grid gap-3">
               {orderDetails?.cartItems && orderDetails?.cartItems.length > 0
-                ? orderDetails?.cartItems.map((item, index) => (
-                    <li 
-                     key={item.productId || index}
-                      className="flex items-center justify-between" >
+                ? orderDetails?.cartItems.map((item) => (
+                    <li className="flex items-center justify-between">
                       <span>Title: {item.title}</span>
                       <span>Quantity: {item.quantity}</span>
                       <span>Price: ${item.price}</span>
@@ -126,7 +104,7 @@ function AdminOrderDetailsView({ orderDetails }) {
           <div className="grid gap-2">
             <div className="font-medium">Shipping Info</div>
             <div className="grid gap-0.5 text-muted-foreground">
-              <span>{user?.userName || "Customer"}</span>
+              <span>{user.userName}</span>
               <span>{orderDetails?.addressInfo?.address}</span>
               <span>{orderDetails?.addressInfo?.city}</span>
               <span>{orderDetails?.addressInfo?.pincode}</span>
