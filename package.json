@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@react-oauth/google": "^0.12.2",
-    "cloudinary": "^1.41.3"
+    "cloudinary": "^1.41.3",
+    "python3": "^0.0.1"
   }
 }

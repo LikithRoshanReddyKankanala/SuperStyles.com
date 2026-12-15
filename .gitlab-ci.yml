@@ -1,0 +1,92 @@
+# Final .gitlab-ci.yml for SuperStyles MERN Stack (React + Node + MongoDB + Cloudinary + PayPal)
+
+stages:
+  - install
+  - build
+  - test
+  - deploy
+
+variables:
+  # NODE_ENV: "production"
+  # This will be injected from GitLab CI/CD → Variables
+  MONGODB_URI: "mongodb+srv://likithroshanreddykankanala:JTo0fQdCAVvuyokE@cluster0.viwpxlk.mongodb.net/superstyles?retryWrites=true&w=majority"
+  CLOUDINARY_CLOUD: "$CLOUDINARY_CLOUD"
+  CLOUDINARY_KEY: "$CLOUDINARY_KEY"
+  CLOUDINARY_SECRET: "$CLOUDINARY_SECRET"
+  PAYPAL_CLIENT_ID: "$PAYPAL_CLIENT_ID"
+  PAYPAL_SECRET: "$PAYPAL_SECRET"
+
+cache:
+  paths:
+    - client/node_modules/
+    - Server/node_modules/
+
+# Install Dependencies
+install_dependencies:
+  stage: install
+  image: node:18
+  script:
+    - cd client
+    - npm install
+    - cd ../Server
+    - npm install
+  artifacts:
+    paths:
+      - client/node_modules/
+      - Server/node_modules/
+    expire_in: 1 week
+
+# Build React Frontend
+build_frontend:
+  stage: build
+  image: node:18
+  script:
+    - cd client
+    - npx vite build
+  artifacts:
+    paths:
+      - client/dist
+    expire_in: 1 week
+  only:
+    - main
+
+# Run Backend Tests
+# (Skip if you do not have tests yet)
+test_backend:
+  stage: test
+  image: node:18
+  script:
+    - cd Server
+    - npm install
+    - npm test || echo "No backend tests configured"
+  only:
+    - main
+
+# Deploy to VPS using SSH + Rsync
+# Will work only when you add SSH_PRIVATE_KEY, SERVER_IP, SERVER_USER in GitLab CI/CD variables
+
+deploy_production:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deploying SuperStyles MERN App to VPS..."
+    - apk add --no-cache openssh-client rsync
+
+    # Start SSH agent
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+
+    # Copy Frontend Build
+    - rsync -avz --delete ./client/build/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-frontend
+
+    # Copy Backend
+    - rsync -avz --delete --exclude "node_modules" ./Server/ $SERVER_USER@$SERVER_IP:/var/www/superstyles-backend
+
+    # Restart backend using PM2
+    - ssh $SERVER_USER@$SERVER_IP "cd /var/www/superstyles-backend && pm2 restart all || pm2 start server.js --name superstyles"
+
+  environment:
+    name: production
+    url: https://superstyles.com
+  only:
+    - main

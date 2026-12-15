@@ -130,7 +130,7 @@ import {
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { X } from "lucide-react"; // ✖️ icon
-import Header from "@/components/Shopping-view/Header";
+import Header from "@/components/shopping-view/header";
 
 function WishlistPage() {
   const dispatch = useDispatch();

@@ -20,6 +20,13 @@ export const registerFormControls = [
     componentType: "input",
     type: "password",
   },
+  {
+    name: "phoneNumber",
+    Label: "Phone No.",
+    placeholder: "Enter your phone number",
+    componentType: "input",
+    type: "String",
+  }
 ];
 
 export const loginFormControls = [

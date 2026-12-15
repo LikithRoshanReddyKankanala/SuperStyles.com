@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import bannerOne from "../../assets/banner-01.jpg";
-import bannerTwo from "../../assets/banner-02.jpg";
-import bannerThree from "../../assets/banner-03.jpg";
+import bannerOne from "../../assets/Banner-01.jpg";
+import bannerTwo from "../../assets/Banner-02.jpg";
+import bannerThree from "../../assets/Banner-03.jpg";
 import bannerFour from "../../assets/banner-3.jpg";
 import bannerFive from "../../assets/banner-1.jpg";
 import bannerSix from "../../assets/banner-2.jpg";
@@ -19,7 +19,7 @@ import DCImg from "../../assets/Fandom-Images/DC-Comics.jpg";
 import AnimeImg from "../../assets/Fandom-Images/Anime.jpg";
 import FantasyImg from "../../assets/Fandom-Images/Fantasy.jpg";
 import FanArtImg from "../../assets/Fandom-Images/Fan Art.jpg";
-import VideogameImg from "../../assets/Fandom-Images/cartoon.jpg";
+import VideogameImg from "../../assets/Fandom-Images/Cartoon.jpg";
 
 
 import {
