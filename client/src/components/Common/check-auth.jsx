@@ -1,61 +1,67 @@
+
+
 import { Navigate, useLocation } from "react-router-dom";
 
-function CheckAuth({ isAuthenticated, user, children }) {
-  const location = useLocation();
-
-  // console.log(location.pathname, isAuthenticated);
-
-  if (location.pathname === "/") {
-    if (!isAuthenticated) {
-      return <Navigate to="/auth/login" />;
-    } else {
-      if (user?.role === "admin") {
-        return <Navigate to="/admin/dashboard" />;
-      } else {
-        return <Navigate to="/shop/home" />;
-      }
+function CheckAuth({ isAuthenticated, user, children, isLoading }) {
+    const location = useLocation();
+    if (isLoading) {
+        return null;
     }
-  }
 
-  if (
-    !isAuthenticated &&
-    !(
-      location.pathname.includes("/login") ||
-      location.pathname.includes("/register")
-    )
-  ) {
-    return <Navigate to="/auth/login" />;
-  }
+    console.log("Path:", location.pathname, "| Auth status:", isAuthenticated);
 
-  if (
-    isAuthenticated &&
-    (location.pathname.includes("/login") ||
-      location.pathname.includes("/register"))
-  ) {
-    if (user?.role === "admin") {
-      return <Navigate to="/admin/dashboard" />;
-    } else {
-      return <Navigate to="/shop/home" />;
+    // 1. Instantly catch the root path '/' to avoid routing stalls
+    if (location.pathname === "/") {
+        if (!isAuthenticated) {
+            return <Navigate to="/auth/login" replace />;
+        } else {
+            return user?.role === "admin" 
+                ? <Navigate to="/admin/dashboard" replace /> 
+                : <Navigate to="/shop/home" replace />;
+        }
     }
-  }
 
-  if (
-    isAuthenticated &&
-    user?.role !== "admin" &&
-    location.pathname.includes("admin")
-  ) {
-    return <Navigate to="/unauth-page" />;
-  }
+    // 2. Redirect unauthenticated guests back to the login screen
+    if (
+        !isAuthenticated &&
+        !(
+          location.pathname.includes("/login") ||
+          location.pathname.includes("/register")
+        )
+    ) {
+        return <Navigate to="/auth/login" replace />;
+    }
 
-  if (
-    isAuthenticated &&
-    user?.role === "admin" &&
-    location.pathname.includes("shop")
-  ) {
-    return <Navigate to="/admin/dashboard" />;
-  }
+    // 3. Prevent logged-in users from accessing the login or register pages
+    if (
+        isAuthenticated &&
+        (location.pathname.includes("/login") || location.pathname.includes("/register"))
+    ) {
+        return user?.role === "admin" 
+            ? <Navigate to="/admin/dashboard" replace /> 
+            : <Navigate to="/shop/home" replace />;
+    }
 
-  return <>{children}</>;
+    // 4. Block regular users from sneaking into the admin panel routes
+    if (
+        isAuthenticated &&
+        user?.role !== "admin" &&
+        location.pathname.includes("admin")
+    ) {
+        return <Navigate to="/unauth-page" replace />;
+    }
+
+    // 5. Block admin users from entering the customer shopping pages
+    if (
+        isAuthenticated &&
+        user?.role === "admin" &&
+        location.pathname.includes("shop")
+    ) {
+        return <Navigate to="/admin/dashboard" replace />;
+    }
+
+    // 6. Safely render the requested sub-pages if all checks pass
+    return <>{children}</>;
 }
 
 export default CheckAuth;

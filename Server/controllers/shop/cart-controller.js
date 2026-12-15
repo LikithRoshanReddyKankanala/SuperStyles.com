@@ -1,27 +1,30 @@
 const Cart = require("../../models/Cart");
-const Product = require("../../models/Product");
+const Product = require("../../models/product");
+
 
 const addToCart = async (req, res) => {
-  try {
-    const { userId, productId, quantity } = req.body;
+    try {
 
-    if (!userId || !productId || quantity <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid data provided!",
-      });
+        const {userId, productId, quantity} = req.body;
+
+        if(!userId || !productId || quantity <= 0) {
+        return res.status(400).json({
+            sucess : false,
+            message : "Invalid data provided !",
+        });
     }
 
     const product = await Product.findById(productId);
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found",
-      });
+    if(!product) {
+        return res.status(404).json({
+             sucess : false,
+            message : 'Product not found ',
+
+        });
     }
 
-    let cart = await Cart.findOne({ userId });
+    let cart = await Cart.findOne({userId});
 
     if (!cart) {
       cart = new Cart({ userId, items: [] });
@@ -42,18 +45,20 @@ const addToCart = async (req, res) => {
       success: true,
       data: cart,
     });
-  } catch (error) {
-    console.log(error);
+
+
+     } catch (error) {
+    console.log(error)
     res.status(500).json({
-      success: false,
-      message: "Error",
+        success: false,
+        message: "Error",
     });
-  }
+  };
 };
 
 const fetchCartItems = async (req, res) => {
-  try {
-    const { userId } = req.params;
+    try {
+         const { userId } = req.params;
 
     if (!userId) {
       return res.status(400).json({
@@ -99,18 +104,20 @@ const fetchCartItems = async (req, res) => {
         items: populateCartItems,
       },
     });
-  } catch (error) {
-    console.log(error);
+
+        } catch (error) {
+    console.log(error)
     res.status(500).json({
-      success: false,
-      message: "Error",
+        success: false,
+        message: error,
     });
-  }
+  };
 };
 
-const updateCartItemQty = async (req, res) => {
-  try {
-    const { userId, productId, quantity } = req.body;
+const updateCartItemsQty = async (req, res) => {
+    try {
+
+         const { userId, productId, quantity } = req.body;
 
     if (!userId || !productId || quantity <= 0) {
       return res.status(400).json({
@@ -162,18 +169,19 @@ const updateCartItemQty = async (req, res) => {
         items: populateCartItems,
       },
     });
-  } catch (error) {
-    console.log(error);
+
+        } catch (error) {
+    console.log(error)
     res.status(500).json({
-      success: false,
-      message: "Error",
+        success: false,
+        message: error,
     });
-  }
+ };
 };
 
 const deleteCartItem = async (req, res) => {
-  try {
-    const { userId, productId } = req.params;
+    try {
+        const { userId, productId } = req.params;
     if (!userId || !productId) {
       return res.status(400).json({
         success: false,
@@ -220,19 +228,21 @@ const deleteCartItem = async (req, res) => {
         items: populateCartItems,
       },
     });
-  } catch (error) {
-    console.log(error);
+
+    } catch (error) {
+    console.log(error)
     res.status(500).json({
-      success: false,
-      message: "Error",
+        success: false,
+        message: error,
     });
-  }
+  };
 };
 
+    
 module.exports = {
-  addToCart,
-  updateCartItemQty,
-  deleteCartItem,
-  fetchCartItems,
+    addToCart,
+    updateCartItemsQty, 
+    deleteCartItem, 
+    fetchCartItems,
 };
 

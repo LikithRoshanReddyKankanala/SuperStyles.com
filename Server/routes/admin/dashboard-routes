@@ -1,0 +1,17 @@
+
+const express = require("express");
+const { getDashboardStats, getYearlySalesStats, getProductAnalytics } = require("../../controllers/admin/dashboard-controller");
+
+const router = express.Router();
+
+router.get("/stats", getDashboardStats);
+// router.get("/test", (req, res) => {
+//     res.json({ success: true, message: "Dashboard router is working" });
+// });
+router.get("/yearly-stats", getYearlySalesStats);
+router.get("/product-analytics", getProductAnalytics);
+// router.get("/product-analytics", (req, res, next) => {
+//     console.log("Product Analytics route reached");
+//     next();
+// }, getProductAnalytics);
+module.exports = router;

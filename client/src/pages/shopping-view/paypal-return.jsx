@@ -1,36 +1,88 @@
 
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { capturePayment } from "@/store/shop/order-slice";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function PaypalReturnPage() {
   const dispatch = useDispatch();
   const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  const paymentId = params.get("paymentId");
-  const payerId = params.get("PayerID");
+  const navigate = useNavigate();
+
+  const [status, setStatus] = useState("processing");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (paymentId && payerId) {
-      const orderId = JSON.parse(sessionStorage.getItem("currentOrderId"));
+    const params = new URLSearchParams(location.search);
 
-      dispatch(capturePayment({ paymentId, payerId, orderId })).then((data) => {
-        if (data?.payload?.success) {
+    const paymentId = params.get("paymentId");
+    const payerId = params.get("PayerID");
+    const orderId = sessionStorage.getItem("currentOrderId");
+    
+
+    const captureOrder = async () => {
+      if (!paymentId || !payerId || !orderId) {
+        setStatus("failed");
+        setErrorMessage("Missing payment information. Please contact support.");
+        return;
+      }
+
+      try {
+        const response = await dispatch(
+          capturePayment({
+            paymentId,
+            payerId,
+            orderId: JSON.parse(orderId),
+          })
+        ).unwrap();
+
+        if (response?.success) {
           sessionStorage.removeItem("currentOrderId");
-          window.location.href = "/shop/payment-success";
+          navigate("/shop/payment-success", { replace: true });
+        } else {
+          throw new Error(response?.message || "Payment capture failed");
         }
-      });
-    }
-  }, [paymentId, payerId, dispatch]);
+      } catch (error) {
+        console.error("Payment capture error:", error);
+        setStatus("failed");
+        setErrorMessage(
+          error?.message || "Unable to complete your payment."
+        );
+      }
+    };
+
+    captureOrder();
+  }, [dispatch, location.search, navigate]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Processing Payment...Please wait!</CardTitle>
-      </CardHeader>
-    </Card>
+    <div className="flex min-h-[70vh] items-center justify-center p-5">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>
+            {status === "processing"
+              ? "Processing Your Payment..."
+              : "Payment Could Not Be Completed"}
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          {status === "processing" ? (
+            <p>Please wait while PayPal confirms your payment. Do not close this page.</p>
+          ) : (
+            <>
+              <p className="text-red-500">{errorMessage}</p>
+              <button
+                className="mt-5 rounded-md bg-black px-5 py-2 text-white"
+                onClick={() => navigate("/shop/checkout")}
+              >
+                Return to Checkout
+              </button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

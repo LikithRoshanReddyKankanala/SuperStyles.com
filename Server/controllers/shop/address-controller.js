@@ -1,39 +1,44 @@
-const Address = require("../../models/Address");
+const Address = require('../../models/Address')
+
 
 const addAddress = async (req, res) => {
-  try {
-    const { userId, address, city, pincode, phone, notes } = req.body;
+    try {
 
-    if (!userId || !address || !city || !pincode || !phone || !notes) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid data provided!",
-      });
+        const {userId, address, city, pincode,phone, notes} = req.body;
+
+        if(!userId || !address || !city || !pincode || !phone) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required",
+            });
+        }
+
+        const newlyCreatedAddress = new Address({
+            userId,
+            address,
+            city,
+            pincode,
+            phone,
+            notes
+        })
+
+        await newlyCreatedAddress.save();
+
+        res.status(201).json({
+            success: true,
+            message: "Address added successfully",
+            address: newlyCreatedAddress
+        });
+    
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({
+            success: false,
+            message: "error",
+        });
     }
-
-    const newlyCreatedAddress = new Address({
-      userId,
-      address,
-      city,
-      pincode,
-      notes,
-      phone,
-    });
-
-    await newlyCreatedAddress.save();
-
-    res.status(201).json({
-      success: true,
-      data: newlyCreatedAddress,
-    });
-  } catch (e) {
-    console.log(e);
-    res.status(500).json({
-      success: false,
-      message: "Error",
-    });
-  }
 };
+
 
 const fetchAllAddress = async (req, res) => {
   try {
@@ -59,6 +64,7 @@ const fetchAllAddress = async (req, res) => {
     });
   }
 };
+
 
 const editAddress = async (req, res) => {
   try {

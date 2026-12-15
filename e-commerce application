@@ -1,0 +1,134 @@
+ Server/.gitignore                                  |    3 [32m+[m
+ Server/controllers/admin/dashboard-controller.js   |  165 [32m+[m
+ Server/controllers/admin/products-controller.js    |  170 [32m+[m
+ Server/controllers/auth/auth-controller.js         |  266 [32m+[m
+ Server/controllers/common/feature-controller       |   37 [32m+[m
+ Server/controllers/shop/address-controller.js      |  142 [32m+[m
+ Server/controllers/shop/cart-controller.js         |  248 [32m+[m
+ Server/controllers/shop/order-controller.js        |  208 [32m+[m
+ .../controllers/shop/product-review-controller.js  |   46 [32m+[m
+ Server/controllers/shop/products-controller.js     |   98 [32m+[m
+ Server/controllers/shop/search-controller.js       |   44 [32m+[m
+ Server/helpers/cloudinary.js                       |   23 [32m+[m
+ Server/helpers/paypal.js                           |   20 [32m+[m
+ Server/models/Address.js                           |   16 [32m+[m
+ Server/models/Cart.js                              |   30 [32m+[m
+ Server/models/Feature.js                           |   11 [32m+[m
+ Server/models/Order.js                             |   33 [32m+[m
+ Server/models/Product.js                           |   41 [32m+[m
+ Server/models/Review.js                            |   15 [32m+[m
+ Server/models/User.js                              |   31 [32m+[m
+ Server/package-lock.json                           | 2354 [32m++++++[m
+ Server/package.json                                |   28 [32m+[m
+ Server/routes/admin/dashboard-routes               |   17 [32m+[m
+ Server/routes/admin/order-routes.js                |   94 [32m+[m
+ Server/routes/admin/products-routes.js             |   20 [32m+[m
+ Server/routes/auth/auth-routes.js                  |   19 [32m+[m
+ Server/routes/common/feature-routes.js             |   13 [32m+[m
+ Server/routes/shop/address-routes.js               |   14 [32m+[m
+ Server/routes/shop/cart-routes.js                  |   18 [32m+[m
+ Server/routes/shop/cart-slice/index.js             |    0
+ Server/routes/shop/order-router.js                 |  283 [32m+[m
+ Server/routes/shop/products-routes.js              |   15 [32m+[m
+ Server/routes/shop/review-routes.js                |   13 [32m+[m
+ Server/routes/shop/search-routes.js                |   10 [32m+[m
+ Server/server.js                                   |   88 [32m+[m
+ client/.gitignore                                  |   48 [32m+[m
+ client/README.md                                   |   12 [32m+[m
+ client/components.json                             |   21 [32m+[m
+ client/eslint.config.js                            |   33 [32m+[m
+ client/index.html                                  |   13 [32m+[m
+ client/jsconfig.json                               |    8 [32m+[m
+ client/package-lock.json                           | 7648 [32m++++++++++++++++++++[m
+ client/package.json                                |   59 [32m+[m
+ client/public/vite.svg                             |    1 [32m+[m
+ client/src/App.css                                 |   57 [32m+[m
+ client/src/App.jsx                                 |  128 [32m+[m
+ client/src/assets/account.jpg                      |  Bin [31m0[m -> [32m389119[m bytes
+ client/src/assets/appleStore.png                   |  Bin [31m0[m -> [32m2170[m bytes
+ client/src/assets/banner-1.webp                    |  Bin [31m0[m -> [32m195276[m bytes
+ client/src/assets/banner-2.webp                    |  Bin [31m0[m -> [32m140316[m bytes
+ client/src/assets/banner-3.webp                    |  Bin [31m0[m -> [32m241818[m bytes
+ client/src/assets/cld-sample-4.jpg                 |  Bin [31m0[m -> [32m818600[m bytes
+ client/src/assets/collection3.jpg                  |  Bin [31m0[m -> [32m9049[m bytes
+ client/src/assets/logo-1.png                       |  Bin [31m0[m -> [32m337246[m bytes
+ client/src/assets/logo.png                         |  Bin [31m0[m -> [32m1236030[m bytes
+ client/src/assets/project1.jpg                     |  Bin [31m0[m -> [32m70534[m bytes
+ client/src/assets/react.svg                        |    1 [32m+[m
+ client/src/assets/stranger things.avif             |  Bin [31m0[m -> [32m118708[m bytes
+ client/src/assets/superhero2_slowed_twice_more.gif |  Bin [31m0[m -> [32m691873[m bytes
+ client/src/assets/whats-next-thumb.png             |  Bin [31m0[m -> [32m34803[m bytes
+ client/src/components/Admin-view/header.jsx        |   44 [32m+[m
+ client/src/components/Admin-view/image-upload.jsx  |  129 [32m+[m
+ client/src/components/Admin-view/layout.jsx        |   26 [32m+[m
+ client/src/components/Admin-view/order-details.jsx |  166 [32m+[m
+ client/src/components/Admin-view/orders.jsx        |    6 [32m+[m
+ client/src/components/Admin-view/product-tile.jsx  |   45 [32m+[m
+ client/src/components/Admin-view/sidebar.jsx       |   76 [32m+[m
+ client/src/components/Common/check-auth.jsx        |   67 [32m+[m
+ client/src/components/Common/form.jsx              |  126 [32m+[m
+ .../src/components/Shopping-view/PackageSearch.jsx |   98 [32m+[m
+ .../components/Shopping-view/ShoppingBasket.jsx    |  143 [32m+[m
+ .../src/components/Shopping-view/address-card.jsx  |   41 [32m+[m
+ client/src/components/Shopping-view/address.jsx    |  149 [32m+[m
+ .../Shopping-view/cart-items-content.jsx           |  123 [32m+[m
+ .../src/components/Shopping-view/cart-wrapper.jsx  |  140 [32m+[m
+ client/src/components/Shopping-view/checkout.jsx   |  127 [32m+[m
+ client/src/components/Shopping-view/filter.jsx     |   43 [32m+[m
+ client/src/components/Shopping-view/header.jsx     |  224 [32m+[m
+ client/src/components/Shopping-view/layout.jsx     |   17 [32m+[m
+ .../src/components/Shopping-view/order-details.jsx |   89 [32m+[m
+ client/src/components/Shopping-view/orders.jsx     |  109 [32m+[m
+ .../components/Shopping-view/product-details.jsx   |  312 [32m+[m
+ .../src/components/Shopping-view/product-tile.jsx  |   82 [32m+[m
+ client/src/components/auth/layout.jsx              |   22 [32m+[m
+ client/src/components/auth/login.jsx               |    9 [32m+[m
+ client/src/components/ui/avatar.jsx                |   51 [32m+[m
+ client/src/components/ui/badge.jsx                 |   44 [32m+[m
+ client/src/components/ui/button.jsx                |   53 [32m+[m
+ client/src/components/ui/card.jsx                  |  101 [32m+[m
+ client/src/components/ui/checkbox.jsx              |   28 [32m+[m
+ client/src/components/ui/dialog.jsx                |  131 [32m+[m
+ client/src/components/ui/dropdown-menu.jsx         |  223 [32m+[m
+ client/src/components/ui/input.jsx                 |   24 [32m+[m
+ client/src/components/ui/label.jsx                 |   23 [32m+[m
+ client/src/components/ui/select.jsx                |  168 [32m+[m
+ client/src/components/ui/separator.jsx             |   25 [32m+[m
+ client/src/components/ui/sheet.jsx                 |  108 [32m+[m
+ client/src/components/ui/skeleton.jsx              |   15 [32m+[m
+ client/src/components/ui/sonner.jsx                |   39 [32m+[m
+ client/src/components/ui/star-rating.jsx           |   34 [32m+[m
+ client/src/components/ui/table.jsx                 |  123 [32m+[m
+ client/src/components/ui/tabs.jsx                  |   81 [32m+[m
+ client/src/components/ui/textarea.jsx              |   20 [32m+[m
+ client/src/config/index.jsx                        |  254 [32m+[m
+ client/src/index.css                               |  141 [32m+[m
+ client/src/lib/utils.js                            |    6 [32m+[m
+ client/src/main.jsx                                |   35 [32m+[m
+ client/src/pages/Admin-view/dashboard.jsx          |  231 [32m+[m
+ client/src/pages/Admin-view/features.jsx           |    7 [32m+[m
+ client/src/pages/Admin-view/orders.jsx             |  112 [32m+[m
+ client/src/pages/Admin-view/products.jsx           |  144 [32m+[m
+ client/src/pages/Shopping-view/account.jsx         |   36 [32m+[m
+ client/src/pages/Shopping-view/checkout.jsx        |  165 [32m+[m
+ client/src/pages/Shopping-view/home.jsx            |  232 [32m+[m
+ client/src/pages/Shopping-view/listing.jsx         |  832 [32m+++[m
+ client/src/pages/Shopping-view/payment-success.jsx |   47 [32m+[m
+ client/src/pages/Shopping-view/paypal-return.jsx   |   89 [32m+[m
+ client/src/pages/Shopping-view/search.jsx          |  124 [32m+[m
+ client/src/pages/auth/login.jsx                    |  159 [32m+[m
+ client/src/pages/auth/register.jsx                 |   63 [32m+[m
+ client/src/pages/not-found/index.jsx               |    7 [32m+[m
+ client/src/pages/unauth-page/index.jsx             |    9 [32m+[m
+ client/src/store/admin/order-slice/index.js        |  103 [32m+[m
+ client/src/store/admin/products-slice/index.js     |  122 [32m+[m
+ client/src/store/auth-slice/index.js               |  151 [32m+[m
+ client/src/store/shop/address-slice/index.js       |   85 [32m+[m
+ client/src/store/shop/cart-slice/index.js          |  106 [32m+[m
+ client/src/store/shop/order-slice/index.js         |  128 [32m+[m
+ client/src/store/shop/products-slice/index.js      |   89 [32m+[m
+ client/src/store/shop/review-slice/index.js        |    0
+ client/src/store/shop/search-slice/index.js        |   45 [32m+[m
+ client/src/store/store.js                          |   28 [32m+[m
+ client/vite.config.js                              |   30 [32m+[m
+ 133 files changed, 19946 insertions(+)

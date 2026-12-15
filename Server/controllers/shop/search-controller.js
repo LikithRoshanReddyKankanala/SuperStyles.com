@@ -1,16 +1,20 @@
 const Product = require("../../models/Product");
 
+const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const searchProducts = async (req, res) => {
   try {
     const { keyword } = req.params;
-    if (!keyword || typeof keyword !== "string") {
+
+    if (!keyword || typeof keyword !== "string" || keyword.trim() === "") {
       return res.status(400).json({
-        succes: false,
-        message: "Keyword is required and must be in string format",
+        success: false,
+        message: "Keyword is required and must be a valid string",
       });
     }
 
-    const regEx = new RegExp(keyword, "i");
+    // This creates a case-insensitive regular expression to match your titles or descriptions
+    const regEx = new RegExp(escapeRegex(keyword.trim()), "i");
 
     const createSearchQuery = {
       $or: [
@@ -31,9 +35,10 @@ const searchProducts = async (req, res) => {
     console.log(error);
     res.status(500).json({
       success: false,
-      message: "Error",
+      message: "An error occurred while searching for products",
     });
   }
 };
 
 module.exports = { searchProducts };
+

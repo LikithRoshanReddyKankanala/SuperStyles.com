@@ -1,54 +1,46 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const initialState = {
+  isLoading: false,
   orderList: [],
   orderDetails: null,
 };
 
 export const getAllOrdersForAdmin = createAsyncThunk(
-  "/order/getAllOrdersForAdmin",
+  "/adminOrders/getAllOrdersForAdmin",
   async () => {
-    const response = await axios.get(
-      `${import.meta.env.VITE_API_URL}/api/admin/orders/get`
-    );
-
-    return response.data;
+    const response = await axios.get("http://localhost:5000/api/admin/orders/list");
+    return response?.data;
   }
 );
 
 export const getOrderDetailsForAdmin = createAsyncThunk(
-  "/order/getOrderDetailsForAdmin",
+  "/adminOrders/getOrderDetailsForAdmin",
   async (id) => {
     const response = await axios.get(
-      `${import.meta.env.VITE_API_URL}/api/admin/orders/details/${id}`
+      `http://localhost:5000/api/admin/orders/details/${id}`
     );
-
-    return response.data;
+    return response?.data;
   }
 );
 
 export const updateOrderStatus = createAsyncThunk(
-  "/order/updateOrderStatus",
+  "/adminOrders/updateOrderStatus",
   async ({ id, orderStatus }) => {
     const response = await axios.put(
-      `${import.meta.env.VITE_API_URL}/api/admin/orders/update/${id}`,
-      {
-        orderStatus,
-      }
+      `http://localhost:5000/api/admin/orders/update/${id}`,
+      { orderStatus }
     );
-
-    return response.data;
+    return response?.data;
   }
 );
 
 const adminOrderSlice = createSlice({
-  name: "adminOrderSlice",
+  name: "adminOrders",
   initialState,
   reducers: {
     resetOrderDetails: (state) => {
-      console.log("resetOrderDetails");
-
       state.orderDetails = null;
     },
   },
@@ -59,26 +51,53 @@ const adminOrderSlice = createSlice({
       })
       .addCase(getAllOrdersForAdmin.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.orderList = action.payload.data;
+        state.orderList = action.payload?.data || [];
       })
       .addCase(getAllOrdersForAdmin.rejected, (state) => {
         state.isLoading = false;
         state.orderList = [];
       })
-      .addCase(getOrderDetailsForAdmin.pending, (state) => {
+       .addCase(getOrderDetailsForAdmin.pending, (state) => {
         state.isLoading = true;
       })
       .addCase(getOrderDetailsForAdmin.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.orderDetails = action.payload.data;
+        state.orderDetails = action.payload?.data || null;
       })
+      // .addCase(getOrderDetailsForAdmin.rejected, (state) => {
+      //   state.isLoading = false;
+      //   state.orderDetails = null;
+      // });
       .addCase(getOrderDetailsForAdmin.rejected, (state) => {
-        state.isLoading = false;
-        state.orderDetails = null;
-      });
+  state.isLoading = false;
+  state.orderDetails = null;
+})
+.addCase(updateOrderStatus.pending, (state) => {
+  state.isLoading = true;
+})
+.addCase(updateOrderStatus.fulfilled, (state, action) => {
+  state.isLoading = false;
+
+  const updatedOrder = action.payload?.data;
+
+  if (updatedOrder) {
+    const index = state.orderList.findIndex(
+      (order) => order._id === updatedOrder._id
+    );
+
+    if (index !== -1) {
+      state.orderList[index] = updatedOrder;
+    }
+
+    state.orderDetails = updatedOrder;
+  }
+})
+.addCase(updateOrderStatus.rejected, (state) => {
+  state.isLoading = false;
+});
   },
 });
 
 export const { resetOrderDetails } = adminOrderSlice.actions;
-
 export default adminOrderSlice.reducer;
+

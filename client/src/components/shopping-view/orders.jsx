@@ -24,7 +24,7 @@ function ShoppingOrders() {
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { orderList, orderDetails } = useSelector((state) => state.shopOrder);
+  const { orderList, orderDetails } = useSelector((state) => state.shoppingOrderSlice);
 
   function handleFetchOrderDetails(getId) {
     dispatch(getOrderDetails(getId));

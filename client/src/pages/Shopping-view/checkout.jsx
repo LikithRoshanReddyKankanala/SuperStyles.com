@@ -6,16 +6,16 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { createNewOrder } from "@/store/shop/order-slice";
 import { Navigate } from "react-router-dom";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 function ShoppingCheckout() {
   const { cartItems } = useSelector((state) => state.shopCart);
   const { user } = useSelector((state) => state.auth);
-  const { approvalURL } = useSelector((state) => state.shopOrder);
+  // const { approvalURL } = useSelector((state) => state.shoppingOrder);
   const [currentSelectedAddress, setCurrentSelectedAddress] = useState(null);
   const [isPaymentStart, setIsPaymemntStart] = useState(false);
   const dispatch = useDispatch();
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
   console.log(currentSelectedAddress, "cartItems");
 
@@ -32,20 +32,26 @@ function ShoppingCheckout() {
         )
       : 0;
 
-  function handleInitiatePaypalPayment() {
-    if (cartItems.length === 0) {
-      toast({
-        title: "Your cart is empty. Please add items to proceed",
-        variant: "destructive",
-      });
+  async function handleInitiatePaypalPayment() {
+    console.log("Checkout button clicked");
+    console.log("Cart items:", cartItems);
+    console.log("Selected address:", currentSelectedAddress);
+    console.log("User:", user);
+    if (!cartItems?.items || cartItems.items.length === 0) {
+      // toast({
+      //   title: "Your cart is empty. Please add items to proceed",
+      //   variant: "destructive",
+      // });
+      toast.error("Your cart is Empty. Please add items to proceed");
 
       return;
     }
     if (currentSelectedAddress === null) {
-      toast({
-        title: "Please select one address to proceed.",
-        variant: "destructive",
-      });
+      // toast({
+      //   title: "Please select one address to proceed.",
+      //   variant: "destructive",
+      // });
+      toast.error("please select one address to proceed.");
 
       return;
     }
@@ -81,21 +87,41 @@ function ShoppingCheckout() {
       payerId: "",
     };
 
-    dispatch(createNewOrder(orderData)).then((data) => {
-      console.log(data, "sangam");
-      if (data?.payload?.success) {
-        setIsPaymemntStart(true);
-      } else {
-        setIsPaymemntStart(false);
-      }
-    });
+    // dispatch(createNewOrder(orderData)).then((data) => {
+    //   console.log(data, "sangam");
+    //   if (data?.payload?.success) {
+    //     setIsPaymemntStart(true);
+    //   } else {
+    //     setIsPaymemntStart(false);
+    //   }
+    // });
+
+  // if (approvalURL) {
+  //   window.location.href = approvalURL;
+
+  setIsPaymemntStart(true);
+
+try {
+  const response = await dispatch(createNewOrder(orderData)).unwrap();
+
+  console.log("PayPal order response:", response);
+
+  if (!response?.success || !response?.approvalURL) {
+    throw new Error(
+      response?.message || "PayPal approval URL was not returned"
+    );
   }
 
-  if (approvalURL) {
-    window.location.href = approvalURL;
-  }
+  window.location.href = response.approvalURL;
+} catch (error) {
+  console.error("PayPal checkout error:", error);
+  toast.error(error?.message || "Unable to initiate PayPal payment");
+  setIsPaymemntStart(false);
+}
 
-  return (
+}
+
+return (
     <div className="flex flex-col">
       <div className="relative h-[300px] w-full overflow-hidden">
         <img src={img} className="h-full w-full object-cover object-center" />
@@ -108,7 +134,9 @@ function ShoppingCheckout() {
         <div className="flex flex-col gap-4">
           {cartItems && cartItems.items && cartItems.items.length > 0
             ? cartItems.items.map((item) => (
-                <UserCartItemsContent cartItem={item} />
+                <UserCartItemsContent 
+                        key={item.productId}
+                        cartItem={item} />
               ))
             : null}
           <div className="mt-8 space-y-4">
@@ -118,7 +146,11 @@ function ShoppingCheckout() {
             </div>
           </div>
           <div className="mt-4 w-full">
-            <Button onClick={handleInitiatePaypalPayment} className="w-full">
+            <Button 
+              onClick={handleInitiatePaypalPayment}
+              disabled={isPaymentStart}
+              className="w-full"
+            >
               {isPaymentStart
                 ? "Processing Paypal Payment..."
                 : "Checkout with Paypal"}

@@ -1,63 +1,63 @@
-import CommonForm from "@/components/common/form";
-import { useToast } from "@/components/ui/use-toast";
+import CommonForm from "@/components/Common/form";
 import { registerFormControls } from "@/config";
-import { registerUser } from "@/store/auth-slice";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+// Ensure this import line is present at the top of register.jsx
+import { useDispatch } from "react-redux";
+import { registerUser } from "../../store/auth-slice/index"; // Fixed: Added missing registerUser action import
+import { toast } from "sonner"; 
+
+
 
 const initialState = {
-  userName: "",
-  email: "",
-  password: "",
-  phoneNumber: "",
-};
+    userName : '',
+    email : '',
+    password : ''
+}
+
 
 function AuthRegister() {
-  const [formData, setFormData] = useState(initialState);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { toast } = useToast();
+    const [formData, setFormData] = useState(initialState);
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    
 
   function onSubmit(event) {
-    event.preventDefault();
-    dispatch(registerUser(formData)).then((data) => {
-      if (data?.payload?.success) {
-        toast({
-          title: data?.payload?.message,
+     event.preventDefault();
+     dispatch(registerUser(formData)).then((data) => {
+            if (data?.payload?.success) {
+                toast.success(data?.payload?.message || "Account created successfully!");
+                navigate("/auth/login"); // Seamless automatic routing back to login form
+            } else {
+                toast.error(data?.payload?.message || "Registration failed!");
+            }
         });
-        navigate("/auth/login");
-      } else {
-        toast({
-          title: data?.payload?.message,
-          variant: "destructive",
-        });
-      }
-    });
   }
 
-  return (
-    <div className="auth-page">
-      <div className="auth-card w-full max-w-md space-y-6 mx-auto">
-        <div className="text-center">
-          <h1 className="auth-heading">Create New Account</h1>
-          <p className="mt-2 text-black">
-            Already have an account?
-            <Link className="auth-link ml-2" to="/auth/login">
-              Login
-            </Link>
-          </p>
+// Console.log(formData); 
+
+    return (
+        <div className="mx-auto w-full max-w-md space-y-6 ">
+            <div className="text-center">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">
+                    Create new account 
+                </h1>
+                <p className="mt-2">
+                    Already have an account
+                    <Link className="font-medium ml-2 text-primary hover:underline" to='/auth/login'>
+                    Login
+                    </Link> 
+                </p>
+            </div>
+            <CommonForm
+             formControls={registerFormControls}
+             buttonText={"Sign Up"}
+             formData={formData}
+             setFormData={setFormData}
+             onSubmit={onSubmit}
+            /> 
         </div>
-        <CommonForm
-          formControls={registerFormControls}
-          buttonText={"Sign Up"}
-          formData={formData}
-          setFormData={setFormData}
-          onSubmit={onSubmit}
-        />
-      </div>
-    </div>
-  );
+    );
 }
 
 export default AuthRegister;

@@ -1,164 +1,231 @@
 
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  LineChart,
-  Line
+    DollarSign,
+    ShoppingBag,
+    Package,
+    Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
+import {
+    BarChart, Bar,
+    LineChart, Line, PieChart, Pie, Cell,
+    XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
 
-const dummyPerformanceData = [
-  { name: "Jan", views: 400, sales: 240 },
-  { name: "Feb", views: 300, sales: 139 },
-  { name: "Mar", views: 500, sales: 380 },
-  { name: "Apr", views: 278, sales: 200 },
-  { name: "May", views: 189, sales: 250 },
-];
-
-const categoryProductDistribution = [
-  { name: "Oversized", value: 300 },
-  { name: "Graphic Printed", value: 200 },
-  { name: "Solid Colors", value: 150 },
-  { name: "Polo T-Shirts", value: 100 },
-  { name: "Hooded", value: 50 },
-  { name: "Long Sleeves", value: 30 },
-  { name: "Sleeveless", value: 120 },
-];
-
-const topSellingProducts = [
-  { name: "Black Oversized Tee", sales: 1200 },
-  { name: "Anime Hoodie", sales: 950 },
-  { name: "Graphic Tee Red", sales: 780 },
-  { name: "Marvel Shirt", sales: 600 },
-  { name: "Solid Polo", sales: 450 },
-];
-
-const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#A28EFF"];
 
 function AdminDashboard() {
-  const dispatch = useDispatch();
 
-  useEffect(() => {
-    // Dispatch any needed actions on mount
-  }, [dispatch]);
+const [dashboardData, setDashboardData] = useState({
+    totalRevenue: 0,
+    totalOrders: 0,
+    totalProducts: 0,
+    totalCustomers: 0,
+});
+const chartColors = ["#16a34a", "#2563eb", "#facc15", "#f97316", "#e11d48"];
 
-  return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-md p-6">
-        <h2 className="text-3xl font-bold mb-6 text-gray-800">Admin Dashboard</h2>
+const [loading, setLoading] = useState(true);
+const [yearlyStats, setYearlyStats] = useState([]);
+const [yearlyStatsLoading, setYearlyStatsLoading] = useState(true);
 
-        {/* Stats Summary */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-10">
-          <div className="bg-blue-100 text-blue-800 p-6 rounded-lg shadow text-center">
-            <h4 className="text-xl font-semibold">Total Orders</h4>
-            <p className="text-2xl font-bold">1,250</p>
-          </div>
-          <div className="bg-green-100 text-green-800 p-6 rounded-lg shadow text-center">
-            <h4 className="text-xl font-semibold">Total Users</h4>
-            <p className="text-2xl font-bold">3,420</p>
-          </div>
-          <div className="bg-yellow-100 text-yellow-800 p-6 rounded-lg shadow text-center">
-            <h4 className="text-xl font-semibold">Total Revenue</h4>
-            <p className="text-2xl font-bold">₹5,47,800</p>
-          </div>
-          <div className="bg-purple-100 text-purple-800 p-6 rounded-lg shadow text-center">
-            <h4 className="text-xl font-semibold">Active Categories</h4>
-            <p className="text-2xl font-bold">8</p>
-          </div>
-        </div>
 
-        {/* Performance Bar Chart */}
-        <div className="mb-10">
-          <h3 className="text-xl font-semibold mb-4 text-gray-700">Monthly Views & Sales</h3>
-          <div className="w-full h-80 bg-white rounded-lg shadow px-4 py-6">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dummyPerformanceData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="views" fill="#8884d8" />
-                <Bar dataKey="sales" fill="#82ca9d" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+useEffect(() => {
+    const socket = io("http://localhost:5000");
 
-        {/* Sales Line Chart */}
-        <div className="mb-10">
-          <h3 className="text-xl font-semibold mb-4 text-gray-700">Sales Summary Over Time</h3>
-          <div className="w-full h-80 bg-white rounded-lg shadow px-4 py-6">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dummyPerformanceData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="sales" stroke="#8884d8" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+    async function fetchDashboardStats() {
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/admin/dashboard/stats"
+            );
 
-        {/* Pie Chart and Top Products Side by Side */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          <div className="bg-white rounded-lg shadow px-4 py-6">
-            <h3 className="text-xl font-semibold mb-4 text-gray-700">Product Distribution by Category</h3>
-            <div className="w-full h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={categoryProductDistribution}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    outerRadius={100}
-                    fill="#8884d8"
-                    dataKey="value"
-                    label={({ name }) => name}
-                  >
-                    {categoryProductDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+            const result = await response.json();
+
+            if (result.success) {
+                setDashboardData(result.data);
+            }
+        } catch (error) {
+            console.error("Dashboard fetch error:", error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function fetchYearlyStats() {
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/admin/dashboard/yearly-stats"
+        );
+
+        const result = await response.json();
+
+        if (result.success) {
+            setYearlyStats(result.data);
+        }
+    } catch (error) {
+        console.error("Yearly stats fetch error:", error);
+    } finally {
+        setYearlyStatsLoading(false);
+    }
+    }
+
+    fetchDashboardStats();
+    fetchYearlyStats();
+
+    socket.on("orderUpdated", () => {
+        fetchDashboardStats();
+        fetchYearlyStats();
+    });
+
+    socket.on("connect", () => {
+        fetchDashboardStats();
+        fetchYearlyStats();
+    });
+
+    return () => {
+        socket.disconnect();
+    };
+}, []);
+
+    
+
+
+    const dashboardStats = [
+        {
+            title: "Total Revenue",
+            value: `$${dashboardData.totalRevenue.toFixed(2)}`,
+            icon: DollarSign,
+        },
+        {
+            title: "Total Orders",
+            value: dashboardData.totalOrders,
+            icon: ShoppingBag,
+        },
+        {
+            title: "Total Products",
+            value: dashboardData.totalProducts,
+            icon: Package,
+        },
+        {
+            title: "Total Customers",
+            value: dashboardData.totalCustomers,
+            icon: Users,
+        },
+    ];
+
+    return (
+        <div className="flex flex-col gap-6 p-6">
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight">
+                    Dashboard
+                </h1>
+                <p className="text-muted-foreground">
+                    Welcome to your SuperStyles admin dashboard.
+                </p>
             </div>
-          </div>
 
-          <div className="bg-white rounded-lg shadow px-4 py-6">
-            <h3 className="text-xl font-semibold mb-4 text-gray-700">Top Selling Products</h3>
-            <div className="w-full h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topSellingProducts} layout="vertical" margin={{ top: 20, right: 30, left: 100, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis type="category" dataKey="name" />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="sales" fill="#4CAF50" />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {dashboardStats.map((stat) => {
+                    const Icon = stat.icon;
+
+                    return (
+                        <Card key={stat.title}>
+                            <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                <CardTitle className="text-sm font-medium">
+                                    {stat.title}
+                                </CardTitle>
+                                <Icon className="h-5 w-5 text-muted-foreground" />
+                            </CardHeader>
+
+                            <CardContent>
+                                <div className="text-2xl font-bold">
+                                    {loading ? "Loading..." : stat.value}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+
+<div className="grid gap-6 md:grid-cols-2">
+
+    {/* Yearly Revenue Chart */}
+    <Card>
+        <CardHeader>
+            <CardTitle>Yearly Revenue</CardTitle>
+        </CardHeader>
+
+        <CardContent>
+            {yearlyStatsLoading ? (
+                <p className="text-muted-foreground">Loading chart...</p>
+            ) : yearlyStats.length === 0 ? (
+                <p className="text-muted-foreground">
+                    No paid sales data available yet.
+                </p>
+            ) : (
+                <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={yearlyStats}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="year" />
+                        <YAxis />
+                        <Tooltip
+                            formatter={(value) => [
+                                `$${Number(value).toLocaleString("en-US")}`,
+                                "Revenue",
+                            ]}
+                        />
+                        <Legend />
+                        <Bar
+                            dataKey="totalRevenue"
+                            name="Revenue"
+                            fill="#16a34a"
+                            radius={[6, 6, 0, 0]}
+                        />
+                    </BarChart>
+                </ResponsiveContainer>
+            )}
+        </CardContent>
+    </Card>
+
+    {/* Yearly Sales Chart */}
+    <Card>
+        <CardHeader>
+            <CardTitle>Yearly Sales</CardTitle>
+        </CardHeader>
+
+        <CardContent>
+            {yearlyStatsLoading ? (
+                <p className="text-muted-foreground">Loading chart...</p>
+            ) : yearlyStats.length === 0 ? (
+                <p className="text-muted-foreground">
+                    No paid sales data available yet.
+                </p>
+            ) : (
+                <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={yearlyStats}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="year" />
+                        <YAxis allowDecimals={false} />
+                        <Tooltip />
+                        <Legend />
+                        <Bar
+                            dataKey="totalSales"
+                            name="Paid Orders"
+                            fill="#2563eb"
+                            radius={[6, 6, 0, 0]}
+                        />
+                    </BarChart>
+                </ResponsiveContainer>
+            )}
+        </CardContent>
+    </Card>
+   </div>
+
+   {/* Line Chart for Yearly Revenue */}
+
+  </div>
+ );
 }
 
 export default AdminDashboard;
+

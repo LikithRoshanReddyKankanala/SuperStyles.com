@@ -1,4 +1,3 @@
-
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -7,41 +6,40 @@ const initialState = {
   searchResults: [],
 };
 
-export const getSearchResults = createAsyncThunk(
-  "/order/getSearchResults",
+export const fetchSearchResults = createAsyncThunk(
+  "/search/fetchSearchResults",
   async (keyword) => {
     const response = await axios.get(
-      `${import.meta.env.VITE_API_URL}/api/shop/search/${keyword}`
+      `http://localhost:5000/api/shop/search/${keyword}`
     );
 
     return response.data;
   }
 );
 
-const searchSlice = createSlice({
-  name: "searchSlice",
+const shopSearchSlice = createSlice({
+  name: "shopSearch",
   initialState,
   reducers: {
     resetSearchResults: (state) => {
-      state.searchResults = [];
-    },
+        state.searchResults = [];
+   },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(getSearchResults.pending, (state) => {
+      .addCase(fetchSearchResults.pending, (state) => {
         state.isLoading = true;
       })
-      .addCase(getSearchResults.fulfilled, (state, action) => {
+      .addCase(fetchSearchResults.fulfilled, (state, action) => {
         state.isLoading = false;
         state.searchResults = action.payload.data;
       })
-      .addCase(getSearchResults.rejected, (state) => {
+      .addCase(fetchSearchResults.rejected, (state) => {
         state.isLoading = false;
         state.searchResults = [];
       });
   },
 });
 
-export const { resetSearchResults } = searchSlice.actions;
-
-export default searchSlice.reducer;
+export default shopSearchSlice.reducer;
+export const { resetSearchResults } = shopSearchSlice.actions;

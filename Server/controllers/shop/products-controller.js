@@ -1,82 +1,98 @@
-const Product = require("../../models/Product");
+const Product = require('../../models/product');
 
-const getFilteredProducts = async (req, res) => {
-  try {
-    const { category = [], brand = [], sortBy = "price-lowtohigh" } = req.query;
+const getFilterProducts = async(req,res)=> {
+    try {
 
-    let filters = {};
+        // const products = await Product.find({filter});
+        // res.status(200).json({
+        //     success : true,
+        //     data : products,
+        // }); 
+        const { category,brand, priceRange, sortBy, searchQuery } = req.query;
 
-    if (category.length) {
-      filters.category = { $in: category.split(",") };
+        let filter = {};
+
+        if (category) {
+            filter.category = {
+                $in: category.split(','),
+            };
+        }
+
+        //brand filter
+        if(brand){
+            filter.brand = {
+                $in : brand.split(',')
+            };
+        }
+
+        //price filter
+        if (priceRange) {
+            const [minPrice, maxPrice] = priceRange.split('-').map(Number);
+            filter.price = {
+                $gte: minPrice,
+                $lte: maxPrice,
+            };
+        }
+
+        // get products
+        let products = await Product.find(filter);
+
+        //sorting
+        if (sortBy ==  "price-lowtohigh") {
+            products = products.sort((a, b) => a.price - b.price);
+        } else if (sortBy == "price-hightolow") {
+            products = products.sort((a, b) => b.price - a.price);
+        } else if (sortBy == "title-atoz") {
+            products = products.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (sortBy == "title-ztoa") {
+            products = products.sort((a, b) => b.title.localeCompare(a.title));
+        }
+        
+        res.status(200).json({
+            success: true,
+            data: products,
+        });
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            message: "some error occured",
+        });
+
+        res.status(200).json({
+            success : true,
+            data : products
+        }); 
+
     }
-
-    if (brand.length) {
-      filters.brand = { $in: brand.split(",") };
-    }
-
-    let sort = {};
-
-    switch (sortBy) {
-      case "price-lowtohigh":
-        sort.price = 1;
-
-        break;
-      case "price-hightolow":
-        sort.price = -1;
-
-        break;
-      case "title-atoz":
-        sort.title = 1;
-
-        break;
-
-      case "title-ztoa":
-        sort.title = -1;
-
-        break;
-
-      default:
-        sort.price = 1;
-        break;
-    }
-
-    const products = await Product.find(filters).sort(sort);
-
-    res.status(200).json({
-      success: true,
-      data: products,
-    });
-  } catch (e) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      message: "Some error occured",
-    });
-  }
 };
 
 const getProductDetails = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const product = await Product.findById(id);
+    try {
+        const { id } = req.params;
 
-    if (!product)
-      return res.status(404).json({
-        success: false,
-        message: "Product not found!",
-      });
+        const product = await Product.findById(id);
 
-    res.status(200).json({
-      success: true,
-      data: product,
-    });
-  } catch (e) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      message: "Some error occured",
-    });
-  }
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: "product not found",
+            });
+        }
+
+        // Adjust this finding logic if needed based on your project
+        res.status(200).json({
+            success: true,
+            data: product,
+            message: "Product details route placeholder"
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Error occurred"
+        });
+    }
 };
 
-module.exports = { getFilteredProducts, getProductDetails };
+module.exports = { getFilterProducts, getProductDetails};

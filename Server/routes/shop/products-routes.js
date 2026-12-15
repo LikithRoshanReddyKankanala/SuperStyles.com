@@ -1,14 +1,15 @@
+const express = require('express');
 
-const express = require("express");
 
 const {
-  getFilteredProducts,
-  getProductDetails,
+    getFilterProducts,
+    getProductDetails
+   
 } = require("../../controllers/shop/products-controller");
+
 
 const router = express.Router();
 
-router.get("/get", getFilteredProducts);
-router.get("/get/:id", getProductDetails);
-
-module.exports = router;
+router.get("/get", getFilterProducts);
+router.get("/get/:id ", getProductDetails);
+ module.exports = router;
