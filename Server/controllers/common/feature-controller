@@ -1,0 +1,37 @@
+// Placeholder model if you have a Feature model later
+// const Feature = require("../../models/Feature");
+
+const addFeatureImage = async (req, res) => {
+  try {
+    const { image } = req.body;
+
+    res.status(201).json({
+      success: true,
+      message: "Feature image added successfully placeholder!",
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "An error occurred",
+    });
+  }
+};
+
+const getFeatureImages = async (req, res) => {
+  try {
+    res.status(200).json({
+      success: true,
+      data: [],
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "An error occurred",
+    });
+  }
+};
+
+module.exports = { addFeatureImage, getFeatureImages };
+
